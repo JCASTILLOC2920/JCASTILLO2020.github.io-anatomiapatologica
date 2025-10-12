@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JC PATH LAB | Informe Final</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Client-side Database -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dexie/4.2.0/dexie.min.js"></script>
+    <script src="database.js"></script>
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        .a4-container {
+            width: 21cm;
+            min-height: 29.7cm;
+            background: #fff;
+            box-shadow: 0 4px 20px rgba(0,0,0,.1);
+            padding: 1.5cm;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+        }
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #0d47a1;
+            padding-bottom: 10px;
+        }
+        .header-logo {
+            width: 100px;
+        }
+        .header-center {
+            text-align: center;
+            color: #0d47a1;
+        }
+        .header-center h2 {
+            margin: 0;
+            font-size: 18pt;
+        }
+        .header-center p {
+            margin: 2px 0;
+            font-size: 10pt;
+        }
+        .header-right {
+            text-align: right;
+            font-size: 10pt;
+        }
+        .patient-info-container {
+            border: 1px solid #000;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+        .patient-info-title {
+            font-weight: bold;
+            font-size: 12pt;
+            margin-bottom: 10px;
+        }
+        .patient-data-grid {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 10px;
+        }
+        .patient-data-left {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .patient-data-right {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #000;
+            font-size: 18pt;
+            font-weight: bold;
+        }
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .info-item strong {
+            font-size: 9pt;
+        }
+        .info-item span {
+            font-size: 9pt;
+        }
+        .report-section {
+            margin-bottom: 20px;
+        }
+        .report-section h3 {
+            font-size: 11pt;
+            font-weight: bold;
+            border-bottom: 1px solid #000;
+            padding-bottom: 3px;
+            margin-bottom: 10px;
+        }
+        .report-content {
+            font-size: 10pt;
+            text-align: justify;
+        }
+        .photos-section {
+            page-break-inside: avoid;
+            margin-top: 20px;
+        }
+        .photos-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .report-photo {
+            width: 100%;
+            border: 1px solid #ddd;
+        }
+        .report-footer {
+            margin-top: auto;
+            padding-top: 30px;
+            text-align: center;
+        }
+        .signature-image {
+            width: 250px;
+        }
+        .footer-info {
+            margin-top: 10px;
+            font-size: 9pt;
+            font-weight: bold;
+        }
+        .page-footer {
+            border-top: 1px solid #000;
+            padding-top: 5px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 8pt;
+        }
+        .button-container {
+            margin-bottom: 20px;
+        }
+        .btn-print {
+            padding: 10px 20px;
+            background-color: #1e88e5;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .btn-print:hover {
+            background-color: #0d47a1;
+        }
+
+        @media print {
+            body {
+                background-color: #fff;
+                padding: 0;
+            }
+            .button-container {
+                display: none;
+            }
+            .a4-container {
+                box-shadow: none;
+                margin: 0;
+                padding: 0;
+            }
+            @page {
+                size: A4;
+                margin: 1.5cm;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="button-container">
+        <button class="btn-print" onclick="window.print()">
+            <i class="fas fa-print"></i> Imprimir o Guardar como PDF
+        </button>
+    </div>
+    <div class="a4-container" id="report-content">
+        <!-- El contenido se generará aquí -->
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const data = JSON.parse(sessionStorage.getItem('preliminaryReportData'));
+            if (!data) {
+                document.getElementById('report-content').innerHTML = '<p>No hay datos para mostrar.</p>';
+                return;
+            }
+
+            document.getElementById('report-content').innerHTML = `
+                <div class="report-header">
+                    <img src="diagnosticodebiopsias.png" alt="Logo" class="header-logo">
+                    <div class="header-center">
+                        <h2>JOSEHP CASTILLO CUENCA</h2>
+                        <p>MÉDICO ANATOMOPATÓLOGO | CMP: 56435 RNE: 029091</p>
+                    </div>
+                    <div class="header-right">
+                        <p>grupopatologia2012@gmail.com</p>
+                        <p>986396733</p>
+                    </div>
+                </div>
+
+                <div class="patient-info-container">
+                    <div class="patient-info-title">DATOS DEL PACIENTE</div>
+                    <div class="patient-data-grid">
+                        <div class="patient-data-left">
+                            <div class="info-item">
+                                <strong>APELLIDOS Y NOMBRES:</strong>
+                                <span>${data.last_name} ${data.first_name}</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>FECHA EMISIÓN RESULTADO:</strong>
+                                <span>${data.result_emission_date ? new Date(data.result_emission_date).toLocaleDateString('es-ES', {day: '2-digit', month: '2-digit', year: 'numeric'}) : ''}</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>SEXO:</strong>
+                                <span>${data.gender}</span>
+                            </div>
+                             <div class="info-item">
+                                <strong>CLÍNICA:</strong>
+                                <span>${data.clinic}</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>FECHA RECEPCIÓN:</strong>
+                                <span>${data.registration_date}</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>MÉDICO:</strong>
+                                <span>${data.requesting_doctor}</span>
+                            </div>
+                        </div>
+                        <div class="patient-data-right">
+                            <span>${data.attention_code}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="report-section">
+                    <h3>DESCRIPCIÓN MACROSCÓPICA</h3>
+                    <div class="report-content">${data.macro_description}</div>
+                </div>
+                
+                <div class="report-section">
+                    <h3>DESCRIPCIÓN MICROSCÓPICA</h3>
+                    <div class="report-content">${data.micro_description}</div>
+                </div>
+                
+                <div class="report-section">
+                    <h3>DIAGNÓSTICO HISTOLÓGICO:</h3>
+                    <div class="report-content">${data.diagnosis}</div>
+                </div>
+
+                ${(data.photo1 || data.photo2) ? `
+                <div class="report-section photos-section">
+                    <div class="photos-grid">
+                        ${data.photo1 ? `<img src="${data.photo1}" alt="Foto 1" class="report-photo">` : ''}
+                        ${data.photo2 ? `<img src="${data.photo2}" alt="Foto 2" class="report-photo">` : ''}
+                    </div>
+                </div>
+                ` : ''}
+                
+                <div class="report-footer">
+                    <img src="informe-preliminar_files/firma.png" alt="Firma" class="signature-image">
+                    <div class="footer-info">
+                        <p>JOSEHP C. CASTILLO CUENCA</p>
+                        <p>MÉDICO ANATOMO PATÓLOGO</p>
+                        <p>C.M.P. 56435 | R.N.E. 029091</p>
+                    </div>
+                </div>
+
+                <div class="page-footer">
+                    <span>${data.attention_code} ${data.last_name} ${data.first_name}</span>
+                    <span>Página 1 de 1</span>
+                </div>
+            `;
+        });
+    </script>
+</body>
+</html>
